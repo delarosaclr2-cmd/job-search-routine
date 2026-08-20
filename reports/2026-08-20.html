@@ -1,0 +1,1086 @@
+<!-- Design plan:
+  Color: deep blueprint-slate header (#0F1829) / cool off-white body (#F2F4F7) / copper accent (#C8793F)
+         surface white (#FFFFFF) / border cool-grey (#D8DCE6) / muted (#68738A)
+  Type: DM Serif Display (display/headings – architectural gravitas) + IBM Plex Sans (body/UI – engineering DNA)
+        + IBM Plex Mono (numbers, scores, salaries – technical data)
+  Layout: Header strip with blueprint-grid texture + summary stats.
+          Scrollable priority table. Accordion-style vacancy cards.
+          Action strip and recruiter message at bottom.
+  Aesthetic risk: Blueprint micro-grid in the header zone —
+                  engineering credibility without illustration overhead.
+-->
+<title>Búsqueda Laboral — 20 ago 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+  /* ── Tokens ──────────────────────────────────────────── */
+  :root {
+    --bg:          #F2F4F7;
+    --surface:     #FFFFFF;
+    --surface-2:   #F7F9FB;
+    --border:      #D6DAE4;
+    --text:        #1A2035;
+    --muted:       #68738A;
+    --accent:      #C8793F;
+    --accent-dim:  #F5EAE0;
+    --accent-dark: #A35E2C;
+    --hdr-bg:      #0F1829;
+    --hdr-line:    rgba(255,255,255,0.06);
+    --good:        #2B8A5C;
+    --good-bg:     #E6F4ED;
+    --warn:        #B5720A;
+    --warn-bg:     #FDF3E0;
+    --critical:    #B53030;
+    --critical-bg: #FAE8E8;
+    --match-hi:    #2B8A5C;
+    --match-mid:   #C8793F;
+    --match-lo:    #B53030;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg:          #0C111C;
+      --surface:     #131B2B;
+      --surface-2:   #1A2338;
+      --border:      #263047;
+      --text:        #E2E8F4;
+      --muted:       #7D8EA8;
+      --accent:      #D9895A;
+      --accent-dim:  #2A1E14;
+      --accent-dark: #F0A070;
+      --hdr-bg:      #07090F;
+      --hdr-line:    rgba(255,255,255,0.05);
+      --good:        #3DB07A;
+      --good-bg:     #0D2B1E;
+      --warn:        #D4913A;
+      --warn-bg:     #2B1E08;
+      --critical:    #D45050;
+      --critical-bg: #2A0E0E;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg:          #0C111C;
+    --surface:     #131B2B;
+    --surface-2:   #1A2338;
+    --border:      #263047;
+    --text:        #E2E8F4;
+    --muted:       #7D8EA8;
+    --accent:      #D9895A;
+    --accent-dim:  #2A1E14;
+    --accent-dark: #F0A070;
+    --hdr-bg:      #07090F;
+    --hdr-line:    rgba(255,255,255,0.05);
+    --good:        #3DB07A;
+    --good-bg:     #0D2B1E;
+    --warn:        #D4913A;
+    --warn-bg:     #2B1E08;
+    --critical:    #D45050;
+    --critical-bg: #2A0E0E;
+  }
+
+  /* ── Reset & base ────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { font-size: 15px; -webkit-font-smoothing: antialiased; }
+
+  body {
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+
+  /* ── Header — blueprint zone ─────────────────────────── */
+  .hdr {
+    background: var(--hdr-bg);
+    background-image:
+      linear-gradient(var(--hdr-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--hdr-line) 1px, transparent 1px);
+    background-size: 28px 28px;
+    padding: 2.5rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hdr::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 60%, var(--hdr-bg) 100%);
+    pointer-events: none;
+  }
+
+  .hdr-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hdr-eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.6rem;
+  }
+
+  .hdr h1 {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    color: #F0F4FF;
+    line-height: 1.15;
+    text-wrap: balance;
+    margin-bottom: 0.4rem;
+  }
+
+  .hdr-sub {
+    font-size: 0.875rem;
+    color: rgba(200,210,235,0.65);
+    font-weight: 300;
+    margin-bottom: 2rem;
+  }
+
+  /* ── Summary stat pills ──────────────────────────────── */
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .stat {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .stat-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: #FFFFFF;
+    line-height: 1;
+  }
+
+  .stat-lbl {
+    font-size: 0.72rem;
+    color: rgba(200,210,235,0.55);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* ── Market note ─────────────────────────────────────── */
+  .market-note {
+    background: var(--accent-dim);
+    border-left: 3px solid var(--accent);
+    padding: 0.75rem 1rem;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.85rem;
+    color: var(--text);
+    margin-bottom: 2rem;
+  }
+
+  .market-note strong { color: var(--accent-dark); }
+
+  /* ── Main content ────────────────────────────────────── */
+  .content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* ── Section heading ─────────────────────────────────── */
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── Priority table ──────────────────────────────────── */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-bottom: 2.5rem;
+    background: var(--surface);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+    min-width: 680px;
+  }
+
+  thead th {
+    background: var(--surface-2);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0.65rem 0.9rem;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-2); }
+
+  td {
+    padding: 0.75rem 0.9rem;
+    vertical-align: middle;
+    color: var(--text);
+  }
+
+  .td-priority {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 500;
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .badge-1 { background: var(--accent); color: #fff; }
+  .badge-2 { background: var(--text); color: var(--bg); }
+  .badge-3 { background: var(--muted); color: #fff; }
+  .badge-4, .badge-5 { background: var(--border); color: var(--muted); }
+
+  .td-job { font-weight: 500; }
+  .td-co  { color: var(--muted); font-size: 0.8rem; }
+
+  .chip {
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .chip-remoto  { background: var(--good-bg);  color: var(--good); }
+  .chip-hibrido { background: var(--warn-bg);   color: var(--warn); }
+  .chip-presencial { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+
+  .match-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 90px;
+  }
+
+  .match-bar-bg {
+    flex: 1;
+    height: 5px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .match-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--match-hi);
+  }
+
+  .match-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text);
+    min-width: 34px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .match-hi  { background: var(--match-hi); }
+  .match-mid { background: var(--match-mid); }
+  .match-lo  { background: var(--match-lo); }
+
+  .td-salary {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  /* ── Vacancy cards ───────────────────────────────────── */
+  .cards { display: flex; flex-direction: column; gap: 1.25rem; margin-bottom: 2.5rem; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem 1rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .card-head:hover { background: var(--surface-2); }
+
+  .card-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--accent);
+    min-width: 22px;
+    padding-top: 2px;
+  }
+
+  .card-title-block { flex: 1; }
+
+  .card-title {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 1.1rem;
+    line-height: 1.3;
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.35rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .meta-sep { color: var(--border); }
+
+  .card-toggle {
+    font-size: 0.85rem;
+    color: var(--muted);
+    transition: transform 0.2s;
+  }
+
+  .card[open] .card-toggle { transform: rotate(180deg); }
+
+  .card-body {
+    border-top: 1px solid var(--border);
+    padding: 1.1rem 1.25rem 1.25rem;
+    display: none;
+  }
+
+  .card[open] .card-body { display: block; }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  @media (max-width: 580px) {
+    .card-grid { grid-template-columns: 1fr; }
+  }
+
+  .info-block {}
+
+  .info-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.3rem;
+  }
+
+  .info-text {
+    font-size: 0.85rem;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.25rem;
+  }
+
+  .tag {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15rem 0.5rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  .alert {
+    border-radius: 6px;
+    padding: 0.6rem 0.85rem;
+    font-size: 0.83rem;
+    margin-top: 0.85rem;
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+
+  .alert-warn  { background: var(--warn-bg);  color: var(--warn); }
+  .alert-good  { background: var(--good-bg);  color: var(--good); }
+
+  .alert-icon { flex-shrink: 0; font-size: 0.85rem; margin-top: 1px; }
+
+  .card-cta {
+    margin-top: 1rem;
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-size: 0.83rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+    transition: opacity 0.15s;
+  }
+
+  .btn:hover { opacity: 0.85; text-decoration: none; }
+
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-ghost   { background: transparent; border: 1px solid var(--border); color: var(--text); }
+
+  /* ── Top 3 actions ───────────────────────────────────── */
+  .actions-block {
+    background: var(--hdr-bg);
+    background-image:
+      linear-gradient(var(--hdr-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--hdr-line) 1px, transparent 1px);
+    background-size: 28px 28px;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .actions-block::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at bottom right, rgba(200,121,63,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .actions-title {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 1.15rem;
+    color: #F0F4FF;
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .action-item {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-bottom: 0.75rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .action-item:last-child { margin-bottom: 0; }
+
+  .action-n {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--accent);
+    min-width: 20px;
+    padding-top: 1px;
+  }
+
+  .action-text {
+    font-size: 0.87rem;
+    color: rgba(200,210,235,0.85);
+    line-height: 1.55;
+  }
+
+  .action-text strong { color: #FFFFFF; }
+
+  /* ── Recruiter message ───────────────────────────────── */
+  .msg-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 2.5rem;
+  }
+
+  .msg-head {
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .msg-dots { display: flex; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+
+  .msg-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .msg-body {
+    padding: 1.25rem;
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: var(--text);
+    white-space: pre-line;
+  }
+
+  .msg-note {
+    padding: 0.65rem 1.25rem;
+    background: var(--surface-2);
+    border-top: 1px solid var(--border);
+    font-size: 0.77rem;
+    color: var(--muted);
+  }
+
+  /* ── Footer ──────────────────────────────────────────── */
+  .footer {
+    text-align: center;
+    padding: 1.5rem 2rem 2rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── Utilities ───────────────────────────────────────── */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 0 0 2rem; }
+
+  @media (max-width: 480px) {
+    .content { padding: 1.25rem; }
+    .hdr { padding: 2rem 1.25rem 1.5rem; }
+    .stats { gap: 0.5rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+
+<!-- ── HEADER ──────────────────────────────────────────── -->
+<header class="hdr">
+  <div class="hdr-inner">
+    <p class="hdr-eyebrow">Reporte diario · Ingeniero Mecánico Senior</p>
+    <h1>Búsqueda Laboral<br>20 agosto 2026</h1>
+    <p class="hdr-sub">Fuentes: LinkedIn · Indeed · OCC · Computrabajo · Glassdoor · Kiewit · SSOE · Arc.dev</p>
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-val">5</span>
+        <span class="stat-lbl">Vacantes útiles</span>
+      </div>
+      <div class="stat">
+        <span class="stat-val">20+</span>
+        <span class="stat-lbl">Revisadas/filtradas</span>
+      </div>
+      <div class="stat">
+        <span class="stat-val">88%</span>
+        <span class="stat-lbl">Mejor match</span>
+      </div>
+      <div class="stat">
+        <span class="stat-val">3</span>
+        <span class="stat-lbl">Sectores activos</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ── MAIN CONTENT ────────────────────────────────────── -->
+<main class="content">
+
+  <!-- Market note -->
+  <div class="market-note">
+    <strong>Mercado agosto 2026:</strong> Demanda sostenida para perfiles mecánicos con experiencia en piping y diseño industrial. Glassdoor registra 101 posiciones en CDMX y 726 de mechanical design engineer en México. El sector EPC/consultoría y manufactura avanzada (industria automotriz/aeroespacial) concentra los mejores niveles salariales. Empresas internacionales como Kiewit y SSOE tienen vacantes activas compatibles con tu perfil ahora mismo. Salario referencia mid-senior CDMX: <strong>$35,000–$65,000 MXN/mes</strong>.
+  </div>
+
+  <!-- Priority table -->
+  <p class="section-label">Vacantes recomendadas — tabla de prioridad</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Puesto</th>
+          <th>Empresa</th>
+          <th>Ubicación</th>
+          <th>Modalidad</th>
+          <th>Salario</th>
+          <th>Match</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="td-priority"><span class="badge badge-1">1</span></td>
+          <td class="td-job">Piping Designer / Engineer</td>
+          <td class="td-co">SSOE Group de México</td>
+          <td>León, Gto.</td>
+          <td><span class="chip chip-presencial">Presencial</span></td>
+          <td class="td-salary">No indicado</td>
+          <td>
+            <div class="match-bar-wrap">
+              <div class="match-bar-bg"><div class="match-bar-fill match-hi" style="width:88%"></div></div>
+              <span class="match-val">88%</span>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="td-priority"><span class="badge badge-2">2</span></td>
+          <td class="td-job">Piping Designer — EPC Projects</td>
+          <td class="td-co">Kiewit Mexico</td>
+          <td>Querétaro, Qro.</td>
+          <td><span class="chip chip-presencial">Presencial</span></td>
+          <td class="td-salary">No indicado</td>
+          <td>
+            <div class="match-bar-wrap">
+              <div class="match-bar-bg"><div class="match-bar-fill match-hi" style="width:85%"></div></div>
+              <span class="match-val">85%</span>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="td-priority"><span class="badge badge-3">3</span></td>
+          <td class="td-job">Ingeniero de Proyectos HVAC</td>
+          <td class="td-co">Grupo CYVSA / SACMAG</td>
+          <td>CDMX</td>
+          <td><span class="chip chip-hibrido">Híbrido</span></td>
+          <td class="td-salary">No indicado</td>
+          <td>
+            <div class="match-bar-wrap">
+              <div class="match-bar-bg"><div class="match-bar-fill match-mid" style="width:82%"></div></div>
+              <span class="match-val">82%</span>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="td-priority"><span class="badge badge-4">4</span></td>
+          <td class="td-job">Ingeniero de Proyectos — Gas Natural</td>
+          <td class="td-co">Empresa EPC (OCC / Indeed)</td>
+          <td>CDMX / Híbrido</td>
+          <td><span class="chip chip-hibrido">Híbrido</span></td>
+          <td class="td-salary">No indicado</td>
+          <td>
+            <div class="match-bar-wrap">
+              <div class="match-bar-bg"><div class="match-bar-fill match-mid" style="width:80%"></div></div>
+              <span class="match-val">80%</span>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="td-priority"><span class="badge badge-5">5</span></td>
+          <td class="td-job">Mechanical Design Engineer</td>
+          <td class="td-co">Fives Automatización México</td>
+          <td>Saltillo / Silao</td>
+          <td><span class="chip chip-presencial">Presencial</span></td>
+          <td class="td-salary">No indicado</td>
+          <td>
+            <div class="match-bar-wrap">
+              <div class="match-bar-bg"><div class="match-bar-fill match-mid" style="width:75%"></div></div>
+              <span class="match-val">75%</span>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Vacancy analysis cards -->
+  <p class="section-label">Análisis por vacante</p>
+  <div class="cards">
+
+    <!-- Card 1 -->
+    <div class="card" id="c1">
+      <div class="card-head" onclick="toggleCard('c1')">
+        <span class="card-num">01</span>
+        <div class="card-title-block">
+          <div class="card-title">Piping Designer / Engineer — SSOE Group de México</div>
+          <div class="card-meta">
+            <span>León, Gto.</span>
+            <span class="meta-sep">·</span>
+            <span class="chip chip-presencial">Presencial</span>
+            <span class="meta-sep">·</span>
+            <span>88% match</span>
+          </div>
+        </div>
+        <span class="card-toggle">▾</span>
+      </div>
+      <div class="card-body">
+        <div class="card-grid">
+          <div class="info-block">
+            <p class="info-label">Por qué encaja</p>
+            <p class="info-text">SSOE es una firma EPC internacional con presencia en energía, petroquímica y manufactura. La posición requiere AutoCAD Plant 3D para modelos 3D de tuberías industriales — tu herramienta principal. Tu experiencia en piping, estructuras auxiliares y coordinación de entregables encaja directamente. La empresa maneja proyectos multinacionales, lo que abre escalera a project leader.</p>
+          </div>
+          <div class="info-block">
+            <p class="info-label">Ajuste de CV recomendado</p>
+            <p class="info-text">Destaca proyectos con AutoCAD Plant 3D como protagonista. Cuantifica: número de isométricos generados, área de planta modelada, equipo coordinado. Agrega logros como "reducción de interferencias detectadas en revisión 3D" o "% de entregables aprobados en primera revisión".</p>
+          </div>
+          <div class="info-block">
+            <p class="info-label">Palabras clave a incluir</p>
+            <div class="tag-row">
+              <span class="tag">AutoCAD Plant 3D</span>
+              <span class="tag">Piping Design</span>
+              <span class="tag">P&ID</span>
+              <span class="tag">Isométricos</span>
+              <span class="tag">Clash Detection</span>
+              <span class="tag">ASME B31.3</span>
+              <span class="tag">EPC Projects</span>
+              <span class="tag">Plant Layout</span>
+            </div>
+          </div>
+          <div class="info-block">
+            <p class="info-label">Riesgos / señales de alerta</p>
+            <p class="info-text">León, Gto. implica reubicación desde CDMX. Confirmar si ofrecen trabajo híbrido después del onboarding. No hay salario publicado — negociar desde el inicio. Revisar si el rol es de diseñador puro o incluye coordinación de equipo.</p>
+          </div>
+        </div>
+        <div class="alert alert-good">
+          <span class="alert-icon">✓</span>
+          <span><strong>Acción recomendada:</strong> Aplicar hoy vía Glassdoor y también directamente en ssoe.com/careers. Incluir portafolio o capturas de proyectos Plant 3D si tienes. Esta es la vacante #1 del día.</span>
+        </div>
+        <div class="card-cta">
+          <a class="btn btn-primary" href="https://www.glassdoor.com/Job/mexico-piping-jobs-SRCH_IL.0,6_IN169_KO7,13.htm" target="_blank" rel="noopener">Ver en Glassdoor</a>
+          <a class="btn btn-ghost" href="https://www.ssoe.com/careers/" target="_blank" rel="noopener">SSOE Careers</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="card" id="c2">
+      <div class="card-head" onclick="toggleCard('c2')">
+        <span class="card-num">02</span>
+        <div class="card-title-block">
+          <div class="card-title">Piping Designer — EPC Projects — Kiewit Mexico</div>
+          <div class="card-meta">
+            <span>Querétaro, Qro.</span>
+            <span class="meta-sep">·</span>
+            <span class="chip chip-presencial">Presencial</span>
+            <span class="meta-sep">·</span>
+            <span>85% match</span>
+          </div>
+        </div>
+        <span class="card-toggle">▾</span>
+      </div>
+      <div class="card-body">
+        <div class="card-grid">
+          <div class="info-block">
+            <p class="info-label">Por qué encaja</p>
+            <p class="info-text">Kiewit es una de las constructoras-EPC más grandes de Norteamérica (energía, oil & gas, química, marina). Su portal en México confirma 10+ vacantes activas incluyendo piping designer. Tu experiencia en plantas industriales, piping y revisión de entregables es exactamente lo que buscan. Empresa con escala internacional = buenos beneficios y posibilidad de proyectos en EUA/Canadá.</p>
+          </div>
+          <div class="info-block">
+            <p class="info-label">Ajuste de CV recomendado</p>
+            <p class="info-text">Enfoca la sección de experiencia en proyectos EPC o de gran escala. Menciona estándares internacionales que hayas aplicado (ASME, ANSI, NFPA). Si tienes inglés intermedio-avanzado, ponlo en primer plano — Kiewit lo exige. Agrega coordinación interdisciplinaria como fortaleza.</p>
+          </div>
+          <div class="info-block">
+            <p class="info-label">Palabras clave a incluir</p>
+            <div class="tag-row">
+              <span class="tag">EPC</span>
+              <span class="tag">AutoCAD Plant 3D</span>
+              <span class="tag">Piping Stress</span>
+              <span class="tag">Oil & Gas</span>
+              <span class="tag">ASME</span>
+              <span class="tag">Interdisciplinary Coord.</span>
+              <span class="tag">English</span>
+              <span class="tag">Industrial Plant</span>
+            </div>
+          </div>
+          <div class="info-block">
+            <p class="info-label">Riesgos / señales de alerta</p>
+            <p class="info-text">Querétaro requiere reubicación o largo commute. El inglés es requisito real, no decorativo — si tu nivel es básico, necesitarás reforzarlo antes. Cultura corporativa norteamericana: ritmo exigente. Revisar si tienen proyectos activos en México o si el trabajo será en sitios remotos temporales.</p>
+          </div>
+        </div>
+        <div class="alert alert-good">
+          <span class="alert-icon">✓</span>
+          <span><strong>Acción recomendada:</strong> Aplicar en kiewitcareers.kiewit.com y en apply.workable.com/carreraskiewitmx. Personaliza la carta con referencia explícita a proyectos de energía o plantas industriales que hayas ejecutado.</span>
+        </div>
+        <div class="card-cta">
+          <a class="btn btn-primary" href="https://kiewitcareers.kiewit.com/?locale=es_MX" target="_blank" rel="noopener">Kiewit Careers</a>
+          <a class="btn btn-ghost" href="https://apply.workable.com/carreraskiewitmx/" target="_blank" rel="noopener">Portal Workable</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="card" id="c3">
+      <div class="card-head" onclick="toggleCard('c3')">
+        <span class="card-num">03</span>
+        <div class="card-title-block">
+          <div class="card-title">Ingeniero de Proyectos HVAC — Grupo CYVSA / SACMAG</div>
+          <div class="card-meta">
+            <span>CDMX</span>
+            <span class="meta-sep">·</span>
+            <span class="chip chip-hibrido">Híbrido</span>
+            <span class="meta-sep">·</span>
+            <span>82% match</span>
+          </div>
+        </div>
+        <span class="card-toggle">▾</span>
+      </div>
+      <div class="card-body">
+        <div class="card-grid">
+          <div class="info-block">
+            <p class="info-label">Por qué encaja</p>
+            <p class="info-text">Grupo CYVSA (70+ años, líder en HVAC México) y SACMAG (consultoría mecánica-electromecánica CDMX) tienen vacantes activas de Ingeniero de Proyectos con coordinación de instalaciones mecánicas (HVAC, hidrosanitario, contra incendios). Tu experiencia en HVAC, revisión de planos y coordinación de ingeniería es match directo. Ubicación en CDMX es ventaja logística.</p>
+          </div>
+          <div class="info-block">
+            <p class="info-label">Ajuste de CV recomendado</p>
+            <p class="info-text">Resalta proyectos donde coordinaste con otras disciplinas. Incluye métricas de eficiencia: m² de instalaciones coordinadas, número de planos revisados, proyectos entregados en tiempo. Si tienes experiencia con BIM/Revit MEP o navisworks, inclúyela — es cada vez más solicitada en HVAC.</p>
+          </div>
+          <div class="info-block">
+            <p class="info-label">Palabras clave a incluir</p>
+            <div class="tag-row">
+              <span class="tag">HVAC</span>
+              <span class="tag">Instalaciones mecánicas</span>
+              <span class="tag">Coordinación BIM</span>
+              <span class="tag">NOM-031</span>
+              <span class="tag">Eficiencia energética</span>
+              <span class="tag">Contra incendios</span>
+              <span class="tag">Revisión de planos</span>
+              <span class="tag">Entregables técnicos</span>
+            </div>
+          </div>
+          <div class="info-block">
+            <p class="info-label">Riesgos / señales de alerta</p>
+            <p class="info-text">Puede ser un puesto con viajes frecuentes a obra. Confirmar si "híbrido" significa trabajo flexible real o solo presencia parcial en planta. OCC y Computrabajo tienen 72+ ofertas de HVAC — hay ruido, verificar que la empresa sea sólida y no una intermediaria de staffing sin contrato fijo.</p>
+          </div>
+        </div>
+        <div class="alert alert-warn">
+          <span class="alert-icon">⚠</span>
+          <span><strong>Señal de alerta leve:</strong> Verificar que la empresa tenga proyectos activos de escala relevante y no sea una pequeña constructora local. Buscar reseñas en Glassdoor antes de postular.</span>
+        </div>
+        <div class="card-cta">
+          <a class="btn btn-primary" href="https://www.occ.com.mx/empleos/de-ingeniero-de-proyectos-hvac/en-mexico/" target="_blank" rel="noopener">Ver en OCC</a>
+          <a class="btn btn-ghost" href="https://mx.indeed.com/Empleos-de-Ingeniero-de-proyectos-HVAC" target="_blank" rel="noopener">Ver en Indeed</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="card" id="c4">
+      <div class="card-head" onclick="toggleCard('c4')">
+        <span class="card-num">04</span>
+        <div class="card-title-block">
+          <div class="card-title">Ingeniero de Proyectos — Gas Natural / Energía</div>
+          <div class="card-meta">
+            <span>CDMX / Híbrido</span>
+            <span class="meta-sep">·</span>
+            <span class="chip chip-hibrido">Híbrido</span>
+            <span class="meta-sep">·</span>
+            <span>80% match</span>
+          </div>
+        </div>
+        <span class="card-toggle">▾</span>
+      </div>
+      <div class="card-body">
+        <div class="card-grid">
+          <div class="info-block">
+            <p class="info-label">Por qué encaja</p>
+            <p class="info-text">OCC lista vacantes de Ingeniero de Proyectos en sector gas natural con background en ingeniería mecánica, civil o química. Tu experiencia en piping industrial aplica directamente a redes de gas y sistemas de distribución. Sector energético en México tiene remuneración superior al promedio y proyectos de largo plazo.</p>
+          </div>
+          <div class="info-block">
+            <p class="info-label">Ajuste de CV recomendado</p>
+            <p class="info-text">Si has trabajado con cálculo de tuberías a presión, ASME B31.8 (gas) o con plantas de compresión, resáltalo. Agrega cualquier exposición a normativa de SENER, CRE o PEMEX. Project management básico (cronogramas, alcance, costo) debe ser visible en el CV.</p>
+          </div>
+          <div class="info-block">
+            <p class="info-label">Palabras clave a incluir</p>
+            <div class="tag-row">
+              <span class="tag">Gas Natural</span>
+              <span class="tag">ASME B31.8</span>
+              <span class="tag">Ingeniería de detalle</span>
+              <span class="tag">Project Management</span>
+              <span class="tag">CRE / SENER</span>
+              <span class="tag">Piping industrial</span>
+              <span class="tag">Presión / fluidos</span>
+            </div>
+          </div>
+          <div class="info-block">
+            <p class="info-label">Riesgos / señales de alerta</p>
+            <p class="info-text">Vacante general en OCC sin empresa específica nombrada. Puede ser una bolsa de candidatos de headhunter. Verificar la empresa antes de enviar información sensible. Algunos puestos de energía requieren viajes a campo en estados del interior.</p>
+          </div>
+        </div>
+        <div class="alert alert-warn">
+          <span class="alert-icon">⚠</span>
+          <span><strong>Acción recomendada:</strong> Buscar en OCC con filtro "gas natural + ingeniero mecánico" y validar que la empresa empleadora sea visible antes de postular.</span>
+        </div>
+        <div class="card-cta">
+          <a class="btn btn-primary" href="https://www.occ.com.mx/empleos/de-ingeniero-mecanico/en-ciudad-de-mexico/" target="_blank" rel="noopener">Buscar en OCC</a>
+          <a class="btn btn-ghost" href="https://mx.indeed.com/q-ingeniero-mecanico-l-ciudad-de-mexico-empleos.html" target="_blank" rel="noopener">Ver en Indeed CDMX</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 5 -->
+    <div class="card" id="c5">
+      <div class="card-head" onclick="toggleCard('c5')">
+        <span class="card-num">05</span>
+        <div class="card-title-block">
+          <div class="card-title">Mechanical Design Engineer — Fives Automatización México</div>
+          <div class="card-meta">
+            <span>Saltillo, Coah. / Silao, Gto.</span>
+            <span class="meta-sep">·</span>
+            <span class="chip chip-presencial">Presencial</span>
+            <span class="meta-sep">·</span>
+            <span>75% match</span>
+          </div>
+        </div>
+        <span class="card-toggle">▾</span>
+      </div>
+      <div class="card-body">
+        <div class="card-grid">
+          <div class="info-block">
+            <p class="info-label">Por qué encaja</p>
+            <p class="info-text">Fives es grupo industrial francés multinacional (automatización, manufactura avanzada). Esta posición usa SolidWorks y AutoCAD para diseño de maquinaria industrial — herramientas que dominas. El diseño mecánico de sistemas de automatización desarrolla competencias en alta precisión y manufactura que elevan el perfil profesional a mediano plazo.</p>
+          </div>
+          <div class="info-block">
+            <p class="info-label">Ajuste de CV recomendado</p>
+            <p class="info-text">Enfoca en proyectos de diseño de componentes o sistemas mecánicos detallados. Cuantifica tolerancias manejadas, número de planos de fabricación emitidos, cálculos de selección de motores o transmisiones. El inglés es muy valorado en Fives — inclúyelo con nivel real.</p>
+          </div>
+          <div class="info-block">
+            <p class="info-label">Palabras clave a incluir</p>
+            <div class="tag-row">
+              <span class="tag">SolidWorks</span>
+              <span class="tag">AutoCAD</span>
+              <span class="tag">Diseño mecánico</span>
+              <span class="tag">Automatización</span>
+              <span class="tag">Servomotores</span>
+              <span class="tag">Motion systems</span>
+              <span class="tag">GD&T</span>
+              <span class="tag">Manufacturing drawings</span>
+            </div>
+          </div>
+          <div class="info-block">
+            <p class="info-label">Riesgos / señales de alerta</p>
+            <p class="info-text">Saltillo y Silao están lejos de CDMX. El perfil se orienta más a maquinaria de automatización que a piping/plantas — puede ser un giro de carrera válido pero distinto a tu especialidad actual. Confirmar si hay crecimiento hacia project leader dentro de Fives México.</p>
+          </div>
+        </div>
+        <div class="alert alert-good">
+          <span class="alert-icon">✓</span>
+          <span><strong>Acción recomendada:</strong> Considerar si la reubicación a noreste/bajío es viable. Si sí, es una oportunidad sólida en empresa multinacional francesa con buenos procesos de ingeniería. Aplicar vía Glassdoor México.</span>
+        </div>
+        <div class="card-cta">
+          <a class="btn btn-primary" href="https://www.glassdoor.com/Job/mexico-mechanical-design-engineer-jobs-SRCH_IL.0,6_IN169_KO7,33.htm" target="_blank" rel="noopener">Ver en Glassdoor</a>
+          <a class="btn btn-ghost" href="https://www.fivesgroup.com" target="_blank" rel="noopener">Fives Group</a>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /cards -->
+
+  <hr class="divider">
+
+  <!-- Top 3 actions -->
+  <div class="actions-block">
+    <p class="actions-title">Top 3 acciones para hoy</p>
+    <div class="action-item">
+      <span class="action-n">1.</span>
+      <p class="action-text"><strong>Aplicar a SSOE Group de México ahora mismo.</strong> Es el mayor match del día (88%) y tu herramienta principal (AutoCAD Plant 3D) es el requisito central. Ve directamente a glassdoor.com con filtro "piping Mexico" y ssoe.com/careers. Actualiza el encabezado de tu CV con "Piping Designer & Mechanical Project Engineer" antes de enviar.</p>
+    </div>
+    <div class="action-item">
+      <span class="action-n">2.</span>
+      <p class="action-text"><strong>Crear perfil en kiewitcareers.kiewit.com y postular al rol de Piping Designer.</strong> Kiewit México tiene 10+ posiciones abiertas. Crea una alerta de empleo para Querétaro y también revisa si tienen posiciones remotas/CDMX. Ajusta la sección "Proyectos destacados" de tu CV con escala (MW, ton, m²) y estándares internacionales aplicados.</p>
+    </div>
+    <div class="action-item">
+      <span class="action-n">3.</span>
+      <p class="action-text"><strong>Conectar en LinkedIn con reclutadores de SSOE, Kiewit y empresas EPC.</strong> Busca perfiles "Talent Acquisition Kiewit Mexico" y "Recruiter SSOE". Envía mensaje directo con el texto de abajo. Paralelamente, actualiza tu headline de LinkedIn a: <em>"Mechanical Engineer | Piping & Industrial Plant Design | AutoCAD Plant 3D | Project Coordination"</em>.</p>
+    </div>
+  </div>
+
+  <!-- Recruiter message -->
+  <p class="section-label">Mensaje sugerido para reclutador — SSOE Group (vacante #1)</p>
+  <div class="msg-card">
+    <div class="msg-head">
+      <div class="msg-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span class="msg-label">LinkedIn InMail / Mensaje directo</span>
+    </div>
+    <div class="msg-body">Hola [Nombre del reclutador],
+
+Soy ingeniero mecánico con experiencia en ingeniería de detalle para plantas industriales, con enfoque en diseño de piping, estructuras auxiliares y HVAC. He coordinado entregables técnicos en proyectos de [sector/tipo de proyecto que tengas] utilizando AutoCAD Plant 3D como herramienta principal.
+
+Vi la vacante de Piping Designer en SSOE Group de México y me parece un ajuste muy sólido: mi perfil cubre directamente los requisitos de modelado 3D de tuberías, coordinación interdisciplinaria y revisión contra estándares ASME.
+
+¿Podrías orientarme sobre el proceso de selección y si la posición contempla trabajo híbrido en alguna etapa? Quedo a tu disposición para una llamada o envío de CV en el momento que sea conveniente.
+
+Saludos,
+[Tu nombre]
+[LinkedIn] | [Teléfono] | [Ciudad]</div>
+    <div class="msg-note">Personaliza con el nombre del reclutador encontrado en LinkedIn y agrega 1-2 líneas específicas del proyecto más relevante de tu historial.</div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  Reporte generado automáticamente · 20 agosto 2026 · Fuentes: LinkedIn, Indeed MX, OCC, Computrabajo, Glassdoor, Kiewit Careers, SSOE, Arc.dev, Jobicy
+</footer>
+
+<script>
+  function toggleCard(id) {
+    const card = document.getElementById(id);
+    if (card.hasAttribute('open')) {
+      card.removeAttribute('open');
+    } else {
+      card.setAttribute('open', '');
+    }
+  }
+
+  // Open top card by default
+  document.getElementById('c1').setAttribute('open', '');
+</script>
